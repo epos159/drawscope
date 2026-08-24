@@ -72,6 +72,12 @@
   .sec-actions{padding:6px 14px;border-top:1px solid rgba(61,107,158,.45);text-align:right}
   .sec-actions button{padding:4px 10px;font-size:10px;letter-spacing:.06em;border:1px solid var(--line);background:transparent;color:#a8c3de;text-transform:uppercase}
   .sec-actions button:hover{background:rgba(255,255,255,.08);color:#fff}
+  .comment-btn{flex:0 0 auto;margin-left:8px;width:22px;height:22px;border:1px solid var(--line);background:transparent;color:#a8c3de;cursor:pointer;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
+  .comment-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+  .comment-btn.has-note{background:var(--accent);border-color:var(--accent);color:var(--blueprint-deep)}
+  .comment-box{padding:0 14px 10px 42px;display:none}
+  .comment-box.open{display:block}
+  .comment-box textarea{width:100%;min-height:52px;background:rgba(0,0,0,.2);border:1px solid var(--line);color:#fff;font-family:var(--mono);font-size:12px;padding:6px 8px;resize:vertical;outline:none}
   .indent{padding-left:34px}
 
   /* ---------- actions ---------- */
@@ -108,6 +114,11 @@
     li.na .box{opacity:.5}
     .na-toggle{border-color:#888;color:#555}
     .na-toggle:has(input:checked){background:#ddd;border-color:#888;color:var(--ink)}
+    .comment-btn{display:none}
+    .comment-box{display:none}
+    .comment-box.print-show{display:block !important;padding:0 14px 8px 42px}
+    .comment-box textarea{display:none}
+    .comment-print{font-size:11px;color:#333;border-left:2px solid #999;padding-left:8px;font-style:italic;white-space:pre-wrap}
   }
   @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
   @media (max-width:520px){h1{font-size:26px}.tb-fields{grid-template-columns:1fr}.tb-fields label:nth-child(odd){border-right:none}}
@@ -399,6 +410,7 @@ function loadState(){
   try{const s=localStorage.getItem(MODES[mode].key);state=s?JSON.parse(s):{checks:{},fields:{}}}
   catch(e){state={checks:{},fields:{}}}
   if(!state.na)state.na={};
+  if(!state.comments)state.comments={};
 }
 function save(){try{localStorage.setItem(MODES[mode].key,JSON.stringify(state))}catch(e){}}
 
@@ -459,10 +471,15 @@ function renderSections(){
       sec.items.map((it,i)=>{
         const id=si+"-"+i,ck=state.checks[id]?"checked":"",naOn=state.na[id]?"checked":"";
         const liClass=[state.checks[id]?"checked":"",state.na[id]?"na":""].filter(Boolean).join(" ");
+        const noteVal=state.comments[id]||"";
+        const hasNote=noteVal.trim()?"has-note":"";
         return `<li class="${liClass}"><div class="row">
           <label class="main-check"><input type="checkbox" data-id="${id}" ${ck}><span class="box"></span><span class="item-text">${it}</span></label>
           <label class="na-toggle"><input type="checkbox" data-na="${id}" ${naOn}><span>N/A</span></label>
-        </div></li>`;
+          <button type="button" class="comment-btn ${hasNote}" data-comment-toggle="${id}" title="Add comment">✎</button>
+        </div>
+        <div class="comment-box" data-comment-box="${id}"><textarea class="comment-textarea" data-comment="${id}" placeholder="Add a note for this item...">${noteVal}</textarea></div>
+        </li>`;
       }).join("")+"</ul>";
     root.appendChild(d);
   });
@@ -527,6 +544,30 @@ function markSectionNA(e,si){
   refresh();
 }
 
+root.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-comment-toggle]");
+  if(btn){
+    const id=btn.dataset.commentToggle;
+    const box=root.querySelector(`[data-comment-box="${id}"]`);
+    if(box){
+      box.classList.toggle("open");
+      if(box.classList.contains("open")){
+        const ta=box.querySelector("textarea");
+        if(ta)ta.focus();
+      }
+    }
+  }
+});
+root.addEventListener("input",e=>{
+  if(e.target.matches("[data-comment]")){
+    const id=e.target.dataset.comment;
+    state.comments[id]=e.target.value;
+    const btn=root.querySelector(`[data-comment-toggle="${id}"]`);
+    if(btn)btn.classList.toggle("has-note",!!e.target.value.trim());
+    save();
+  }
+});
+
 ["project","owner","reviewer","date"].forEach(f=>{
   const el=document.getElementById("f-"+f);
   el.addEventListener("input",()=>{state.fields[f]=el.value;save();});
@@ -586,6 +627,7 @@ function buildText(){
       const id=si+"-"+i;
       const mark=state.na[id]?"[N/A] ":(state.checks[id]?"[x] ":"[ ] ");
       out+=mark+it+"\n";
+      if(state.comments[id]&&state.comments[id].trim())out+="      note: "+state.comments[id].trim()+"\n";
     });
     out+="\n";
   });
@@ -598,7 +640,7 @@ async function shareList(){
 }
 function resetAll(){
   if(!confirm("Clear all checks and fields for this checklist?"))return;
-  state={checks:{},fields:{},na:{}};save();
+  state={checks:{},fields:{},na:{},comments:{}};save();
   loadFields();
   render();
   refresh();
@@ -609,6 +651,20 @@ setMode(mode);
 // keep all sections open when printing
 window.addEventListener("beforeprint",()=>{
   document.querySelectorAll("details").forEach(d=>d.open=true);
+  document.querySelectorAll(".comment-textarea").forEach(ta=>{
+    if(ta.value.trim()){
+      const box=ta.closest(".comment-box");
+      box.classList.add("print-show");
+      const p=document.createElement("div");
+      p.className="comment-print";
+      p.textContent="Note: "+ta.value.trim();
+      box.appendChild(p);
+    }
+  });
+});
+window.addEventListener("afterprint",()=>{
+  document.querySelectorAll(".comment-print").forEach(p=>p.remove());
+  document.querySelectorAll(".comment-box.print-show").forEach(b=>b.classList.remove("print-show"));
 });
 </script>
 </body>
