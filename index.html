@@ -53,13 +53,25 @@
   .sub{padding:6px 14px 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border-top:1px solid var(--line)}
   ul{list-style:none}
   li{border-top:1px solid rgba(61,107,158,.45)}
-  li label{display:flex;align-items:flex-start;gap:10px;padding:9px 14px;cursor:pointer}
-  li label:hover{background:rgba(255,255,255,.05)}
-  input[type=checkbox]{appearance:none;flex:0 0 auto;width:18px;height:18px;margin-top:1px;border:1.5px solid #fff;background:transparent;cursor:pointer;position:relative}
-  input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
-  input[type=checkbox]:checked::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--blueprint-deep);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
-  input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  li.checked label{color:#7d99b8;text-decoration:line-through;text-decoration-color:rgba(232,178,58,.6)}
+  li .row{display:flex;align-items:center;gap:0;padding:9px 14px}
+  li .main-check{display:flex;align-items:flex-start;gap:10px;cursor:pointer;flex:1;min-width:0}
+  li .main-check:hover{background:rgba(255,255,255,.05)}
+  li .main-check input[type=checkbox]{position:absolute;opacity:0;width:18px;height:18px;margin:0;cursor:pointer}
+  .box{display:inline-block;flex:0 0 auto;width:18px;height:18px;margin-top:1px;border:1.5px solid #fff;position:relative;background:transparent}
+  li .main-check input[type=checkbox]:checked ~ .box{background:var(--accent);border-color:var(--accent)}
+  li .main-check input[type=checkbox]:checked ~ .box::after{content:'';position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--blueprint-deep);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+  li .main-check input[type=checkbox]:focus-visible ~ .box{outline:2px solid var(--accent);outline-offset:2px}
+  li .item-text{word-break:break-word}
+  .na-toggle{display:flex;align-items:center;gap:5px;cursor:pointer;flex:0 0 auto;margin-left:10px;padding:3px 8px;border:1px solid var(--line);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#a8c3de}
+  .na-toggle input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
+  .na-toggle input[type=checkbox]:checked ~ span{color:var(--blueprint-deep)}
+  .na-toggle:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--blueprint-deep)}
+  li.checked .main-check .item-text{color:#7d99b8;text-decoration:line-through;text-decoration-color:rgba(232,178,58,.75);text-decoration-thickness:2px}
+  li.na .main-check .item-text{color:#5f7690;font-style:italic}
+  li.na .box{opacity:.4}
+  .sec-actions{padding:6px 14px;border-top:1px solid rgba(61,107,158,.45);text-align:right}
+  .sec-actions button{padding:4px 10px;font-size:10px;letter-spacing:.06em;border:1px solid var(--line);background:transparent;color:#a8c3de;text-transform:uppercase}
+  .sec-actions button:hover{background:rgba(255,255,255,.08);color:#fff}
   .indent{padding-left:34px}
 
   /* ---------- actions ---------- */
@@ -72,27 +84,30 @@
 
   /* ---------- print (PDF export) ---------- */
   @media print{
-    body{background:#fff;color:var(--ink);font-size:11px}
+    body{background:#fff;color:var(--ink);font-size:12.5px}
     .wrap{max-width:100%;padding:0}
     header{border:2px solid var(--ink);background:#fff;color:var(--ink)}
     .tb-top{border-color:var(--ink)}
     h1{color:var(--ink)} h1 span{color:var(--ink)}
-    .tagline,.tb-fields label{color:#444}
-    .tb-fields,.tb-fields label{border-color:#999}
+    .tagline,.tb-fields label{color:#333}
+    .tb-fields,.tb-fields label{border-color:#888}
     .tb-fields input{color:var(--ink)}
-    .actions,.foot,.mode{display:none}
-    details{border:1px solid #999;background:#fff;break-inside:avoid-page;margin-bottom:10px}
+    .actions,.foot,.mode,.sec-actions{display:none}
+    details{border:1px solid #888;background:#fff;break-inside:avoid-page;margin-bottom:10px}
     details:not([open]){display:block} /* force all content visible */
-    details .print-open{display:block}
-    summary{color:var(--ink);font-size:15px;padding:8px 12px}
-    summary .count{color:#444}
-    .sub{color:#333;border-color:#ccc}
-    li{border-color:#ddd}
-    li label{color:var(--ink);padding:5px 12px}
-    li.checked label{color:#666}
-    input[type=checkbox]{border-color:var(--ink)}
-    input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
-    input[type=checkbox]:checked::after{border-color:#fff}
+    summary{color:var(--ink);font-size:16px;padding:8px 12px;font-weight:700}
+    summary .count{color:#333}
+    li{border-color:#ccc}
+    li .main-check{color:var(--ink)}
+    li .item-text{color:var(--ink)}
+    .box{border-color:var(--ink);border-width:2px}
+    li .main-check input[type=checkbox]:checked ~ .box{background:var(--ink);border-color:var(--ink)}
+    li .main-check input[type=checkbox]:checked ~ .box::after{border-color:#fff;border-width:0 3px 3px 0}
+    li.checked .main-check .item-text{color:#555;text-decoration:line-through;text-decoration-color:#333;text-decoration-thickness:2px}
+    li.na .main-check .item-text{color:#555}
+    li.na .box{opacity:.5}
+    .na-toggle{border-color:#888;color:#555}
+    .na-toggle:has(input:checked){background:#ddd;border-color:#888;color:var(--ink)}
   }
   @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
   @media (max-width:520px){h1{font-size:26px}.tb-fields{grid-template-columns:1fr}.tb-fields label:nth-child(odd){border-right:none}}
@@ -383,6 +398,7 @@ let state = {checks:{},fields:{}};
 function loadState(){
   try{const s=localStorage.getItem(MODES[mode].key);state=s?JSON.parse(s):{checks:{},fields:{}}}
   catch(e){state={checks:{},fields:{}}}
+  if(!state.na)state.na={};
 }
 function save(){try{localStorage.setItem(MODES[mode].key,JSON.stringify(state))}catch(e){}}
 
@@ -437,10 +453,16 @@ function renderSections(){
     const d=document.createElement("details");d.open=true;
     // Add ID to deck section for jump link
     if(mode==="res" && sec.t==="Deck")d.id="deck-section";
-    d.innerHTML=`<summary>${sec.t}<span class="count" id="c-${si}"></span></summary><ul>`+
+    d.innerHTML=`<summary>${sec.t}<span class="count" id="c-${si}"></span></summary>
+      <div class="sec-actions"><button type="button" onclick="markSectionNA(event,${si})">Mark All N/A</button></div>
+      <ul>`+
       sec.items.map((it,i)=>{
-        const id=si+"-"+i,ck=state.checks[id]?"checked":"";
-        return `<li class="${ck?'checked':''}"><label><input type="checkbox" data-id="${id}" ${ck}>${it}</label></li>`;
+        const id=si+"-"+i,ck=state.checks[id]?"checked":"",naOn=state.na[id]?"checked":"";
+        const liClass=[state.checks[id]?"checked":"",state.na[id]?"na":""].filter(Boolean).join(" ");
+        return `<li class="${liClass}"><div class="row">
+          <label class="main-check"><input type="checkbox" data-id="${id}" ${ck}><span class="box"></span><span class="item-text">${it}</span></label>
+          <label class="na-toggle"><input type="checkbox" data-na="${id}" ${naOn}><span>N/A</span></label>
+        </div></li>`;
       }).join("")+"</ul>";
     root.appendChild(d);
   });
@@ -450,22 +472,60 @@ function refresh(){
   const data=mode==="zon"?ZONING:(MODES[mode].data);
   data.forEach((sec,si)=>{
     if(sec.remarks || !sec.items)return; // skip remarks and any sections without items
-    let sd=0;
-    sec.items.forEach((_,i)=>{if(state.checks[si+"-"+i]){sd++;}});
+    let sd=0,na=0;
+    sec.items.forEach((_,i)=>{
+      const id=si+"-"+i;
+      if(state.na[id])na++;
+      else if(state.checks[id])sd++;
+    });
     const c=document.getElementById("c-"+si);
-    c.textContent=sd+" / "+sec.items.length;
-    c.classList.toggle("done",sd===sec.items.length);
+    const total=sec.items.length;
+    c.textContent=sd+" / "+total+(na?" ("+na+" N/A)":"");
+    c.classList.toggle("done",(sd+na)===total);
   });
 }
 
 root.addEventListener("change",e=>{
-  if(e.target.matches("input[type=checkbox]")){
+  const li=e.target.closest("li");
+  if(e.target.matches('input[type=checkbox][data-id]')){
     const id=e.target.dataset.id;
     state.checks[id]=e.target.checked;
-    e.target.closest("li").classList.toggle("checked",e.target.checked);
+    if(e.target.checked){
+      state.na[id]=false;
+      const naBox=li.querySelector('input[data-na]');
+      if(naBox)naBox.checked=false;
+    }
+    li.classList.toggle("checked",e.target.checked);
+    li.classList.toggle("na",!!state.na[id]);
+    save();refresh();
+  }
+  if(e.target.matches('input[type=checkbox][data-na]')){
+    const id=e.target.dataset.na;
+    state.na[id]=e.target.checked;
+    if(e.target.checked){
+      state.checks[id]=false;
+      const mainBox=li.querySelector('input[data-id]');
+      if(mainBox)mainBox.checked=false;
+    }
+    li.classList.toggle("na",e.target.checked);
+    li.classList.toggle("checked",!!state.checks[id]);
     save();refresh();
   }
 });
+
+function markSectionNA(e,si){
+  e.preventDefault();e.stopPropagation();
+  const data=mode==="zon"?ZONING:(MODES[mode].data);
+  const sec=data[si];
+  sec.items.forEach((_,i)=>{
+    const id=si+"-"+i;
+    state.na[id]=true;
+    state.checks[id]=false;
+  });
+  save();
+  renderSections();
+  refresh();
+}
 
 ["project","owner","reviewer","date"].forEach(f=>{
   const el=document.getElementById("f-"+f);
@@ -522,7 +582,11 @@ function buildText(){
       return;
     }
     out+="== "+sec.t+" ==\n";
-    sec.items.forEach((it,i)=>{out+=(state.checks[si+"-"+i]?"[x] ":"[ ] ")+it+"\n";});
+    sec.items.forEach((it,i)=>{
+      const id=si+"-"+i;
+      const mark=state.na[id]?"[N/A] ":(state.checks[id]?"[x] ":"[ ] ");
+      out+=mark+it+"\n";
+    });
     out+="\n";
   });
   return out;
@@ -534,7 +598,7 @@ async function shareList(){
 }
 function resetAll(){
   if(!confirm("Clear all checks and fields for this checklist?"))return;
-  state={checks:{},fields:{}};save();
+  state={checks:{},fields:{},na:{}};save();
   loadFields();
   render();
   refresh();
